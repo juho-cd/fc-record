@@ -403,11 +403,11 @@ const SHELL='<div id="root"></div><div id="ov"></div>';
    Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 firebaseConfig 값을 그대로 붙여넣으십시오.
    databaseURL은 Realtime Database 화면 상단의 주소입니다. */
 const FIREBASE={
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyC2_1GtVdYbAha5Q3OOkHm0TYaZC-rMDYA",
+  authDomain: "hahhah-5783f.firebaseapp.com",
+  databaseURL: "https://hahhah-5783f-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hahhah-5783f",
+  appId: "1:720901440128:web:de9fbfad18316ffc461c65"
 };
 /* ==================================================== */
 let S=null,ui={view:'tours',tid:null,sub:'main',flt:'all'},modal=null,mode='wait',art=null,pending=false,tm=0,stat='';
@@ -415,7 +415,7 @@ let db=null,auth=null,admin=false,adminEmail='',AUID='',cloudReady=false,LG={},L
 const cloudOn=()=>!!(FIREBASE.apiKey&&FIREBASE.databaseURL);
 const ro=()=>mode==='cloud'&&!admin;
 let claims=new Set(),CODES={},RAW={},RAWL=new Set(),LAST=null,dirty=false,whoOn=false,codesOn=false;
-const isAdm=()=>mode!=='cloud'||admin;
+const isAdm=()=>mode==='cloud'?admin:mode!=='off';
 const canTeam=id=>isAdm()||(!!AUID&&!!id&&team(id)?.owner===AUID);
 function recomputeClaims(){claims=new Set(mode==='cloud'&&AUID?S.teams.filter(t=>t.owner===AUID).map(t=>t.id):[])}
 const myNick=()=>RAW.users?.[AUID]?.nick||'';
@@ -614,7 +614,7 @@ function teamsView(){const gc=new Map();for(const t of S.tours)for(const m of t.
  ${canTeam(x.id)?'':'<!--'}<form class="addp" data-form="addPlayer" data-id="${esc(x.id)}"><input name="n" placeholder="선수 이름 추가" maxlength="30" required aria-label="${esc(x.name)} 선수 이름"><button class="ib pri" aria-label="선수 추가">${ic('plus')}</button></form>${canTeam(x.id)?'':'-->'}</article>`};
  return `<h1 class="pt">팀·선수</h1><p class="ps">팀 ${S.teams.length} · 선수 ${S.players.length}명</p>${S.teams.length?`<div class="srch">${ic('search')}<input id="q" type="search" placeholder="팀, 유저, 선수 검색" aria-label="검색"></div>${S.teams.map(card).join('')}<p class="foot">같은 구단을 여러 유저가 사용하는 경우 유저 이름으로 구분됩니다. 득점 기록이 있는 선수는 삭제할 수 없습니다.</p>`+bkCard():empty('등록된 팀 없음','하단의 팀 추가 버튼으로 팀과 유저를 등록하십시오.','users')+bkCard()}`}
 const bottomNav=()=>`<nav class="nav" aria-label="메뉴"><div class="app">${[['tours','대회','trophy'],['teams','팀·선수','users'],['me','내 정보','user']].map(([v,l,i])=>`<button data-act="view" data-v="${v}" class="${ui.view===v?'on':''}"><span class="ic">${ic(i,22)}</span>${l}</button>`).join('')}</div></nav>`;
-const fab=()=>gated()||needWelcome()||ui.view==='me'?'':ui.view==='teams'?(isAdm()?`<button class="fab" data-act="newTeam">${ic('plus',22)}팀 추가</button>`:AUID?`<button class="fab" data-act="setup">${ic('plus',22)}내 팀 추가</button>`:''):isAdm()?`<button class="fab" data-act="newTour">${ic('plus',22)}새 대회</button>`:'';
+const fab=()=>mode==='off'||gated()||needWelcome()||ui.view==='me'?'':ui.view==='teams'?(isAdm()?`<button class="fab" data-act="newTeam">${ic('plus',22)}팀 추가</button>`:AUID?`<button class="fab" data-act="setup">${ic('plus',22)}내 팀 추가</button>`:''):isAdm()?`<button class="fab" data-act="newTour">${ic('plus',22)}새 대회</button>`:'';
 
 /* ---------- 시트 ---------- */
 const ASK={regen:t=>[t?.format==='ucl'?'조 추첨과 일정을 다시 편성하시겠습니까?':t?.format==='cup'?'대진을 다시 추첨하시겠습니까?':'일정을 다시 편성하시겠습니까?','입력된 모든 경기 결과가 삭제됩니다.','재편성'],delTour:()=>['대회를 삭제하시겠습니까?','대회의 모든 기록이 삭제되며 되돌릴 수 없습니다.','삭제'],delTeam:()=>['팀을 삭제하시겠습니까?','소속 선수도 함께 삭제됩니다.','삭제'],clearAll:()=>['모든 데이터를 초기화하시겠습니까?','예시 대회·팀·선수가 모두 삭제됩니다.','초기화']};
@@ -660,6 +660,7 @@ function setupSheet(){const d=modal;return `<h2>참가자 등록</h2><form data-
  <div class="fl"><span>내 팀 <small>여러 개 등록할 수 있습니다 · 팀마다 그 팀을 쓰는 게임 아이디를 적으십시오</small></span>${d.list.length?`<div class="stl">${d.list.map((x,i)=>`<div class="str">${x.id?badge(x.id,'xs'):`<span class="nb">NEW</span>`}<b>${esc(x.name)}</b><input data-ch="sgid" data-i="${i}" value="${esc(x.gid||'')}" maxlength="30" placeholder="게임 아이디" aria-label="${esc(x.name)} 게임 아이디">${x.lock?'<span class="gc">대회 참가 중</span>':`<button type="button" class="ib" data-act="stDel" data-i="${i}" aria-label="${esc(x.name)} 삭제">${ic('x',16)}</button>`}</div>`).join('')}</div>`:'<p class="hint" style="margin:0">아직 등록한 팀이 없습니다. 아래에 팀 이름을 적고 추가하십시오.</p>'}<div class="row str2"><input id="stn" placeholder="팀(구단) 이름 예: FC안양" maxlength="30" aria-label="팀 이름"><input id="stg" placeholder="게임 아이디" maxlength="30" aria-label="게임 아이디"><button type="button" class="btn" data-act="stAdd">${ic('plus',18)}추가</button></div></div>
  <div class="tip">${ic('ball',20)}<span><b>선수는 따로 등록하지 않아도 됩니다.</b> 경기 결과를 입력할 때 득점자 이름을 적으면 내 팀 선수로 자동 등록됩니다. 팀·선수 메뉴에서 구단 로고와 선수 사진을 넣을 수 있고, 선수 사진은 득점 순위와 개인 프로필에 표시됩니다.</span></div>
  <p class="err" role="alert">${esc(d.err||'')}</p><div class="acts"><button type="button" class="btn" data-act="close">나중에</button><button class="btn pri">${d.busy?'저장 중…':'완료'}</button></div></form>`}
+function offView(){return `<h1 class="pt">연결 설정 필요</h1><p class="ps">이 사이트가 기록 서버(Firebase)에 연결되어 있지 않습니다</p>${empty('서버 설정값이 없습니다','index.html의 FIREBASE 칸에 Firebase 설정값을 넣은 파일을 올려야 합니다. 연결되기 전에는 아무도 대회나 팀을 만들거나 고칠 수 없습니다.','lock')}<p class="foot">사이트를 관리하는 분께 알려 주십시오.</p>`}
 function welcomeView(){return `<h1 class="pt">환영합니다</h1><p class="ps">어떻게 참여하시나요?</p><div class="roles">
  <button class="card role st" data-act="role" data-v="user">${ic('user',30)}<b>참가자</b><span>닉네임과 내 팀을 등록하고, 내 경기 결과를 직접 기록합니다</span></button>
  <button class="card role st" style="--i:1" data-act="role" data-v="admin">${ic('shield',30)}<b>관리자</b><span>관리자 코드로 대회를 편성하고 전체 기록을 관리합니다</span></button>
@@ -725,7 +726,7 @@ let nav={dir:0,first:1};
 function saveUI(){try{localStorage.setItem('fcrec-ui',JSON.stringify(ui))}catch(e){}}
 function render(){const r=$('#root'),t=ui.view==='tours'?cur()||null:null;if(ui.view==='tours'&&!t)ui.tid=null;
  recomputeClaims();
- r.innerHTML=gated()?appbar(null)+`<div class="app">${gateView()}</div>`:needWelcome()?appbar(null)+`<div class="app">${welcomeView()}</div>`:appbar(t)+`<div class="app">${sampleCard()}${ui.view==='teams'?teamsView():ui.view==='me'?meView():t?toursView(t):homeView()}</div>`+fab()+bottomNav();paintColors();
+ r.innerHTML=mode==='off'?appbar(null)+`<div class="app">${offView()}</div>`:gated()?appbar(null)+`<div class="app">${gateView()}</div>`:needWelcome()?appbar(null)+`<div class="app">${welcomeView()}</div>`:appbar(t)+`<div class="app">${sampleCard()}${ui.view==='teams'?teamsView():ui.view==='me'?meView():t?toursView(t):homeView()}</div>`+fab()+bottomNav();paintColors();
  r.classList.toggle('still',!nav);document.body.classList.toggle('ro',ro());r.classList.toggle('moved',!!(nav&&nav.moved));
  if(nav){const sg=r.querySelector('.seg[data-k]');if(sg&&nav.seg!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>sg.style.setProperty('--k',sg.dataset.k)));
   r.querySelectorAll('.cu').forEach(el=>{const v=+el.dataset.v,t0=performance.now();if(!v)return;const f=now=>{const p=Math.min(1,(now-t0)/800);el.textContent=Math.round(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
@@ -934,7 +935,7 @@ if(ui.y){const y=ui.y;ui.y=0;saveUI();requestAnimationFrame(()=>scrollTo(0,y))}
 if(ui.tmsg&&Date.now()-ui.tat<6000)showToast(ui.tmsg);ui.tmsg=null;saveUI();
 if(mode==='cloud')initCloud();else (async()=>{for(let i=0;i<30&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));
  try{art=window.claude?.use?await window.claude.use('artifact'):null}catch(e){art=null}
- if(art){mode='live';if(!stat)setStat('자동 저장')}else{mode='local';try{const l=localStorage.getItem('fcrec-data');if(l){S=JSON.parse(l);render()}}catch(e){}setStat('미리보기')}
+ if(art){mode='live';if(!stat)setStat('자동 저장')}else if(/^https?:$/.test(location.protocol)){mode='off';S={teams:[],players:[],tours:[]};setStat('연결 안 됨');render()}else{mode='local';try{const l=localStorage.getItem('fcrec-data');if(l){S=JSON.parse(l);render()}}catch(e){}setStat('미리보기')}
  if(pending)schedule()})();
 }
 </script></body></html>
