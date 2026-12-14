@@ -507,7 +507,7 @@ const FIREBASE={
 let S=null,ui={view:'tours',tid:null,sub:'main',flt:'all'},modal=null,mode='wait',art=null,pending=false,tm=0,stat='';
 let db=null,auth=null,admin=false,adminEmail='',AUID='',cloudReady=false,LG={},LGw={},bip=null;
 const cloudOn=()=>!!(FIREBASE.apiKey&&FIREBASE.databaseURL);
-const ro=()=>mode==='cloud'&&!admin;
+const ro=()=>mode==='cloud'&&!isAdm();
 let claims=new Set(),CODES={},RAW={},RAWL=new Set(),LAST=null,dirty=false,whoOn=false,codesOn=false;
 const isAdm=()=>mode==='cloud'?(admin&&!ui.admOff):mode!=='off';
 const canTeam=id=>isAdm()||(!!AUID&&!!id&&team(id)?.owner===AUID);
@@ -566,6 +566,7 @@ function standings(t,gi){const rows={};(gi==null?t.teamIds:t.groups[gi].teamIds)
  return Object.values(rows).map(r=>({...r,gd:r.gf-r.ga,pts:r.w*3+r.d-(r.pen||0)})).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||y.gf-x.gf||tn(x.id).localeCompare(tn(y.id)))}
 function gName(g){return g.og?'':g.pid?(pn(g.pid)?.name||''):(g.nm||'')}
 const gLab=g=>g.og?'자책골':gName(g);
+const gSort=gs=>[...gs].sort((a,b)=>{const x=gName(a),y=gName(b);return (x?0:a.og?1:2)-(y?0:b.og?1:2)||x.localeCompare(y,'ko')});
 const g2v=g=>g.og?'__og':g.pid||(g.nm?{nm:g.nm}:'');
 const gIn=g=>g.og?{pid:'',side:g.side,og:1}:g.pid?{pid:g.pid,side:g.side}:{pid:'',nm:g.nm||'',side:g.side};
 const gOut=g=>g.og?{og:1,side:g.side}:g.pid?{pid:g.pid,side:g.side}:{nm:g.nm||'',side:g.side};
@@ -1129,7 +1130,7 @@ function acctBox(){if(mode!=='cloud'||!KEY)return '';const u=auth&&auth.currentU
  if(!claims.size)return `<button class="card mebn st" data-act="setup">${ic('users')}<span><b>팀 권한 요청</b><small>내 팀을 찾아 권한을 요청하십시오. 승낙되면 결과를 직접 기록할 수 있습니다</small></span>${ic('chevR')}</button>`;
  return `<button class="card mebn st" data-act="login">${ic('shield')}<span><b>${esc(myNick()||acctName(u))}</b><small>${[...claims].map(id=>esc(team(id)?.name||'')).join(', ')} 기록 권한 있음</small></span>${ic('chevR')}</button>`}
 function mviewSheet(){const t=cur(),m=t?.matches.find(x=>x.id===modal.mid);if(!m)return '';const ko=t.format==='cup'||m.stage==='k',pl=played(m);
- const side=(id,s)=>{const gs=(m.goals||[]).filter(g=>g.side===s);return `<div class="gs"><h3>${badge(id,'xs')}${esc(tname(id))}</h3>${gs.length?gs.map(g=>`<p class="gline">${ic('ball',15)}${esc(gLab(g)||'득점자 미지정')}</p>`).join(''):`<p class="none">${pl?'득점 없음':'—'}</p>`}${(m.rd||[]).filter(g=>g.side===s).map(g=>`<p class="gline rdl"><i class="rcd"></i>${esc(gName(g)||'선수 미지정')} <small>퇴장</small></p>`).join('')}</div>`};
+ const side=(id,s)=>{const gs=gSort((m.goals||[]).filter(g=>g.side===s));return `<div class="gs"><h3>${badge(id,'xs')}${esc(tname(id))}</h3>${gs.length?gs.map(g=>`<p class="gline">${ic('ball',15)}${esc(gLab(g)||'득점자 미지정')}</p>`).join(''):`<p class="none">${pl?'득점 없음':'—'}</p>`}${(m.rd||[]).filter(g=>g.side===s).map(g=>`<p class="gline rdl"><i class="rcd"></i>${esc(gName(g)||'선수 미지정')} <small>퇴장</small></p>`).join('')}</div>`};
  const sbt=(id,v)=>{const u=subId(id);return `<div class="sbt" style="background:radial-gradient(closest-side at 50% 32%,${tc(id,.45)},transparent)">${badge(id)}<b>${esc(tname(id))}</b>${u?`<small>${esc(u)}</small>`:''}<div class="stp"><output class="num">${pl?v:'-'}</output></div></div>`};
  return `<h2>${esc(ko?rname(t,m.r):(m.stage==='g'?t.groups[m.g].name+'조 ':'')+m.round+'라운드')} ${pl?'결과':'· 경기 전'}</h2>${m.l?.some(lp)?`<div class="legs">${m.l.map((x,k)=>lp(x)?`<div class="lg2"><small>${esc(legName(m,k))}</small><b class="num">${x.hs} : ${x.as}${x.hs===x.as&&x.pk?' (PK '+esc(tn(x.pk))+')':''}</b></div>`:'').join('')}</div><p class="lgs">${pl?'합계 점수':'진행 중 · 합계 점수'}</p>`:''}<div class="sb">${sbt(m.home,m.hs)}<div class="vs">VS</div>${sbt(m.away,m.as)}</div>${pl&&m.hs===m.as&&m.pk?`<p class="hint" style="text-align:center;font-size:14px;margin-top:12px">승부차기 <b style="color:var(--acc)">${esc(tname(m.pk))}</b> 승</p>`:''}${pl?side(m.home,'h')+side(m.away,'a'):'<p class="hint" style="margin-top:14px">아직 결과가 입력되지 않았습니다.</p>'}<div class="acts"><button class="btn pri" data-act="close">닫기</button></div>`}
 function teamSheet(){const d=modal,x=d.id&&team(d.id),used=x&&S.tours.some(t=>t.teamIds.includes(x.id));
@@ -1229,7 +1230,7 @@ function act(a,ds,el){const t=cur();
  else if(a==='saveMatch'){if(t.closed){toast('종료된 대회는 수정할 수 없습니다');return}const m=t.matches.find(x=>x.id===modal.mid),d=modal,cupF=t.format==='cup'||m.stage==='k';
   if(cupF&&d.hs===d.as&&!d.pk&&(d.leg==null||d.leg===2)){d.err=d.leg===2?'결정전이 무승부입니다. 연장 후 승부차기 승자를 지정하십시오.':'무승부입니다. 승부차기 승자를 지정하십시오.';renderModal();return}
   const mat=(arr,tid)=>arr.map(v=>{if(!v||typeof v!=='object')return v||'';const nm=v.nm.trim();if(!nm)return '';const ex=S.players.find(p=>p.teamId===tid&&p.name===nm);if(ex)return ex.id;if(!canTeam(tid))return {nm};const p={id:uid('pl'),name:nm,teamId:tid};S.players.push(p);return p.id});const gm=(v,sd)=>v==='__og'?{pid:'',side:sd,og:1}:typeof v==='object'?{pid:'',nm:v.nm,side:sd}:{pid:v,side:sd};const RD=mat(d.hr||[],m.home).filter(Boolean).map(v=>gm(v,'h')).concat(mat(d.ar||[],m.away).filter(Boolean).map(v=>gm(v,'a')));
-  const G2=mat(d.hg,m.home).map(v=>gm(v,'h')).concat(mat(d.ag,m.away).map(v=>gm(v,'a')));
+  const G2=gSort(mat(d.hg,m.home).map(v=>gm(v,'h'))).concat(gSort(mat(d.ag,m.away).map(v=>gm(v,'a'))));
   if(d.leg!=null){m.l=m.l||[];while(m.l.length<d.leg)m.l.push(null);m.l[d.leg]={hs:d.hs,as:d.as,goals:G2,rd:RD,pk:d.leg===2&&d.hs===d.as?d.pk:null,at:Date.now()};m.ff=null;serApply(m);resolve(t);const st=serState(m),bk2=d.back;modal=null;renderModal();unhash();if(bk2)setTimeout(()=>openSheet(bk2),250);toast(st.done?`${tn(winner(m))} 진출이 확정되었습니다`:st.third?'합계 동률입니다. 3차전(결정전) 결과를 입력하십시오':(d.leg===0?'1차전 결과가 저장되었습니다. 2차전을 입력하십시오':'저장되었습니다'));commit();if(bk2){clearTimeout(tm);pending=false;flush()}return}
   m.hs=d.hs;m.as=d.as;m.at=Date.now();m.ff=null;m.pk=cupF&&d.hs===d.as?d.pk:null;m.goals=G2;m.rd=RD;resolve(t);const bk2=d.back;modal=null;renderModal();unhash();toast('경기 결과가 저장되었습니다');commit();if(bk2){clearTimeout(tm);pending=false;flush();setTimeout(()=>openSheet(bk2),250)}}
  else if(a==='byeT'){const d=modal,id=ds.id;d.byes=d.byes||[];const i=d.byes.indexOf(id);if(i>=0)d.byes.splice(i,1);else{const nb=byeN(d.sel.length);if(d.byes.filter(x=>d.sel.includes(x)).length>=nb){toast(`부전승은 ${nb}팀까지 고를 수 있습니다`);return}d.byes.push(id)}renderModal()}
