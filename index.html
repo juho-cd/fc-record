@@ -402,6 +402,8 @@ input:disabled{opacity:.55}
 .pedit{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;font-size:13px;font-weight:800;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px)}.pth{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}.pth .pedit{position:static}
 .edp{border-left:3px solid var(--acc)}.edp .h3{display:flex;align-items:center;gap:6px}.edg{display:grid;gap:8px}.edg .btn{font-size:15px;justify-content:flex-start}
 .brb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 8px}
+.amt{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;background:var(--sf);border:1px solid var(--line);border-left:3px solid var(--acc)}.amt>span{display:grid;flex:1;line-height:1.35}.amt small{color:var(--mut);font-size:12.5px}
+.sw{flex:none;width:54px;height:30px;border-radius:15px;background:#2a323c;position:relative;transition:.2s}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--acc)}.sw.on i{left:27px}
 .roles{display:grid;gap:12px;margin-top:8px}.role{display:grid;justify-items:start;gap:6px;width:100%;text-align:left;padding:20px 18px;border-left:3px solid var(--acc)!important}.role svg{color:var(--acc)}.role b{font-size:19px;font-weight:900;font-style:italic}.role span{color:var(--mut);font-size:13.5px;line-height:1.5}
 .tip{display:flex;gap:10px;align-items:flex-start;background:rgba(24,224,122,.08);border-left:3px solid var(--acc);padding:12px 14px;margin:6px 0 4px;font-size:13.5px;line-height:1.55;color:var(--mut)}.tip svg{flex:none;color:var(--acc);margin-top:2px}.tip b{color:var(--ink)}
 .cropw{display:grid;justify-items:center;gap:10px}.crop{width:210px;height:280px;border-radius:14px;background-color:#0f1216;background-repeat:no-repeat;box-shadow:0 0 0 3px var(--acc);touch-action:none;cursor:grab}.crop:active{cursor:grabbing}
@@ -460,13 +462,13 @@ let db=null,auth=null,admin=false,adminEmail='',AUID='',cloudReady=false,LG={},L
 const cloudOn=()=>!!(FIREBASE.apiKey&&FIREBASE.databaseURL);
 const ro=()=>mode==='cloud'&&!admin;
 let claims=new Set(),CODES={},RAW={},RAWL=new Set(),LAST=null,dirty=false,whoOn=false,codesOn=false;
-const isAdm=()=>mode==='cloud'?admin:mode!=='off';
+const isAdm=()=>mode==='cloud'?(admin&&!ui.admOff):mode!=='off';
 const canTeam=id=>isAdm()||(!!AUID&&!!id&&team(id)?.owner===AUID);
 function recomputeClaims(){claims=new Set(mode==='cloud'&&AUID?S.teams.filter(t=>t.owner===AUID).map(t=>t.id):[])}
 const myNick=()=>RAW.users?.[AUID]?.nick||'';
 const needWelcome=()=>mode==='cloud'&&!!KEY&&cloudReady&&!ui.role&&!AUID;
 const canMatch=m=>isAdm()||!!m&&(claims.has(m.home)||claims.has(m.away));
-const stLabel=()=>admin?'관리자 · 실시간':claims.size?'참가자 · 실시간':'실시간';
+const stLabel=()=>isAdm()?'관리자 · 실시간':admin?'관리자 모드 꺼짐 · 실시간':claims.size?'참가자 · 실시간':'실시간';
 const KEYOK=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{12,64}$/.test(v);
 let KEY=(()=>{let k=null;try{k=new URLSearchParams(location.search).get('k')}catch(e){}if(KEYOK(k)){try{localStorage.setItem('fcrec-key',k)}catch(e){}return k}try{k=localStorage.getItem('fcrec-key')}catch(e){}return KEYOK(k)?k:''})();
 let subbed=false;
@@ -560,13 +562,13 @@ const SUBS0=t=>t.format==='ucl'?[['main','조별리그'],['ko','토너먼트'],[
 
 /* ---------- 화면 ---------- */
 function appbar(t){const title=ui.view==='teams'?'팀·선수':ui.view==='me'?'내 정보':t?t.name:'FC 대회 기록부';
- return `<header class="bar"><div class="app">${ui.view==='tours'&&t?`<button class="ib bk" data-act="home" aria-label="대회 목록으로">${ic('back',24)}</button>`:LOGO}<div class="tsel"><span>${esc(title)}</span></div><span class="stat ${stat==='저장 중…'?'busy':''}" id="stat">${stat?`<i></i>${esc(stat)}`:''}</span>${mode==='cloud'&&isAdm()?`<button class="ib bell" data-act="noti" aria-label="알림">${ic('bell',21)}${notiN()?`<i class="nb2">${notiN()}</i>`:''}</button>`:''}${mode==='cloud'?`<button class="ib adm ${admin||claims.size?'on':''}" data-act="login" aria-label="계정">${ic(admin?'shield':AUID?'user':'lock',28)}</button>`:''}</div></header>`}
+ return `<header class="bar"><div class="app">${ui.view==='tours'&&t?`<button class="ib bk" data-act="home" aria-label="대회 목록으로">${ic('back',24)}</button>`:LOGO}<div class="tsel"><span>${esc(title)}</span></div><span class="stat ${stat==='저장 중…'?'busy':''}" id="stat">${stat?`<i></i>${esc(stat)}`:''}</span>${mode==='cloud'&&isAdm()?`<button class="ib bell" data-act="noti" aria-label="알림">${ic('bell',21)}${notiN()?`<i class="nb2">${notiN()}</i>`:''}</button>`:''}${mode==='cloud'?`<button class="ib adm ${isAdm()||claims.size?'on':''}" data-act="login" aria-label="계정">${ic(isAdm()?'shield':AUID?'user':'lock',28)}</button>`:''}</div></header>`}
 const sampleCard=()=>S.sample?`<div class="samp card"><div><b>예시 데이터</b>K리그 예시 대회·팀이 포함되어 있습니다.</div><button class="btn" data-act="keepSample">유지</button><button class="btn dg" data-act="ask" data-do="clearAll">초기화</button></div>`:'';
 function hero(t){const cupF=t.format!=='league',real=t.matches.filter(m=>!isBye(m)),done=real.filter(played).length,goals=real.reduce((a,m)=>a+(played(m)?m.hs+m.as:0),0),sc=scorers(t)[0],pct=real.length?Math.round(done/real.length*100):0;
  const ch=champ(t),lead=ch?.fin?['우승',tname(ch.id)]:['우승 유력',ch?tname(ch.id):(done?'—':'경기 전')],cu=ch&&team(ch.id);
  return `<section class="hero">${PITCH}<span class="pill">${ic(cupF?'bracket':'table',15)}${fmtName(t)}</span><h1>${esc(t.name)}</h1><div class="hs">${t.teamIds.length}팀 참가 · ${done}/${real.length}경기 · 총 <span class="cu" data-v="${goals}">${goals}</span>골</div>${perTxt(t)?`<div class="per">${ic('calendar',15)}<span>${esc(perTxt(t))}</span>${dday(t)?`<b>${esc(dday(t))}</b>`:''}${t.pen?`<em>미실시 -${t.pen}점</em>`:''}</div>`:''}
  ${ch?`<div class="chb ${ch.fin?'fin':''}" style="--tc:${tc(ch.id,1)}">${ch.fin?TROPHY:ic('trophy',26)}${badge(ch.id)}<span><small>${ch.fin?'우승':'우승 유력 · 현재 경기력 기준'}</small><b>${esc(cu?.name||'')}</b><em>${esc(cu?.user||'')}${cu?.gid?` · ID ${esc(cu.gid)}`:''}${!ch.fin&&t.format!=='league'?` · 생존 ${ch.left}팀`:''}</em></span></div>`:''}
- <div class="kpis"><div class="kpi"><small>남은 경기</small><b>${real.length-done}경기</b></div><div class="kpi"><small>득점 선두${sc?` · ${sc.n}골`:''}</small><b>${sc?esc(sc.p?.name||'삭제된 선수'):'—'}</b></div><div class="kpi"><small>진행률</small><b><span class="cu" data-v="${pct}">${pct}</span>%</b></div></div><div class="prog"><i style="--p:${pct}%"></i></div></section><div class="tacts">${(isAdm()||t.teamIds.some(id=>claims.has(id)))&&mode!=='off'?`<button class="btn pri" data-act="bulk">${ic('edit',18)}결과 한 번에 입력</button>`:''}<button class="btn" data-act="imgPick">${ic('dl',18)}이미지로 저장</button></div>`}
+ <div class="kpis"><div class="kpi"><small>남은 경기</small><b>${real.length-done}경기</b></div><div class="kpi"><small>득점 선두${sc?` · ${sc.n}골`:''}</small><b>${sc?esc(sc.p?.name||'삭제된 선수'):'—'}</b></div><div class="kpi"><small>진행률</small><b><span class="cu" data-v="${pct}">${pct}</span>%</b></div></div><div class="prog"><i style="--p:${pct}%"></i></div></section><div class="tacts">${(isAdm()||t.teamIds.some(id=>claims.has(id)))&&mode!=='off'?`<button class="btn pri" data-act="bulk">${ic('edit',18)}결과 한 번에 입력</button>`:''}${isAdm()?`<button class="btn" data-act="imgPick">${ic('dl',18)}이미지로 저장</button>`:''}</div>`}
 function toursView(t){
  if(!t)return empty('등록된 대회 없음',S.teams.length?'하단의 새 대회 버튼으로 리그 또는 토너먼트를 생성하십시오.':'팀·선수 메뉴에서 팀을 먼저 등록한 후 새 대회를 생성하십시오.','trophy');
  const subs=SUBS(t);if(!subs.some(s=>s[0]===ui.sub))ui.sub='main';const k=subs.findIndex(s=>s[0]===ui.sub);
@@ -654,7 +656,7 @@ function bx(m,i){const bye=isBye(m),w=winner(m),ok=m.home&&m.away&&!bye,pl=playe
 function bracket(t){const R=maxR(t);let h='',n=0;const edb=isAdm()&&mode!=='off'?`<button class="btn blk" style="margin-bottom:12px;font-size:15px" data-act="brkEdit">${ic('edit',18)}대진 직접 편집</button>`:'';for(let r=0;r<=R;r++){const ms=t.matches.filter(m=>m.r===r).sort((a,b)=>a.i-b.i);h+=`<div class="rc"><h3>${rname(t,r)}</h3><div class="rcb">${ms.map(m=>bx(m,Math.min(n++,14))).join('')}</div></div>`}
  const w=winner(t.matches.find(m=>m.r===R));
  h+=`<div class="rc"><h3>우승</h3><div class="rcb"><div class="champ st ${w?'got':''}" style="--i:${Math.min(n,14)}">${TROPHY}<b>${w?esc(tn(w)):'결승 결과 대기 중'}</b>${w?'<span>최종 우승</span>':''}</div></div></div>`;
- return `<div class="brb">${edb}<button class="btn blk" style="margin-bottom:12px;font-size:15px" data-act="imgOut" data-v="bracket">${ic('dl',18)}대진표 이미지 저장</button></div><div class="brw"><div class="br">${h}</div></div><p class="foot">옆으로 밀어 다음 라운드를 확인합니다. 경기를 선택하여 결과를 입력하면 승리 팀이 자동 진출하며, 무승부 시 승부차기 승자를 지정합니다. 이전 라운드 결과를 수정하면 이후 경기 결과는 초기화됩니다.</p>`}
+ return `<div class="brb">${edb}${isAdm()?`<button class="btn blk" style="margin-bottom:12px;font-size:15px" data-act="imgOut" data-v="bracket">${ic('dl',18)}대진표 이미지 저장</button>`:''}</div><div class="brw"><div class="br">${h}</div></div><p class="foot">옆으로 밀어 다음 라운드를 확인합니다. 경기를 선택하여 결과를 입력하면 승리 팀이 자동 진출하며, 무승부 시 승부차기 승자를 지정합니다. 이전 라운드 결과를 수정하면 이후 경기 결과는 초기화됩니다.</p>`}
 function goalsView(t){const a=scorers(t),un=t.matches.reduce((s,m)=>s+(m.goals||[]).filter(g=>!g.pid&&!g.nm).length,0);
  if(!a.length)return empty('기록된 득점자 없음','경기 결과 입력 시 득점자를 지정하면 순위에 반영됩니다.');
  const pd=(x,p)=>x?`<div class="pd p${p}">${x.p?.photo?`<span class="pph"><img src="${esc(x.p.photo)}" alt=""></span>`:phx(x.p?.teamId)}<b>${esc(x.p?.name||'삭제된 선수')}</b><small>${esc(x.p?tn(x.p.teamId):'')}</small><div class="blk">${x.n}<small>골</small></div></div>`:'<div></div>';
@@ -751,7 +753,7 @@ function loginSheet(){const u=auth&&auth.currentUser;
  return `<h2>내 계정</h2><div class="acct card pad">${phx(null)}<span><b>${esc(myNick()||acctName(u))}</b><small>${u.email&&!u.email.endsWith(IDDOM)?esc(u.email):'아이디 '+esc(acctName(u))}</small></span></div>
  ${KEY?`<div class="sec"><span>내 팀</span><em>${isAdm()?'관리자는 모든 팀을 기록할 수 있습니다':my.length?'기록 권한 있음':''}</em></div>${my.length?`<div class="chips">${my.map(x=>`<span class="chip np">${badge(x.id,'xs')}${esc(x.name)}</span>`).join('')}</div><p class="hint">${isAdm()?'관리자 권한과 별개로, 여기 있는 팀만 내 팀(내 프로필)으로 잡힙니다. ‘내 팀 관리’에서 ✕로 뺄 수 있습니다.':'내 팀의 로고·선수와 내 팀이 치르는 경기 결과를 기록할 수 있습니다.'}</p>`:'<p class="hint" style="margin-top:0">아직 등록한 팀이 없습니다.</p>'}
  <button type="button" class="btn blk" style="margin-top:10px" data-act="setup">${ic('users',18)}${isAdm()?'내 팀 관리':'팀 권한 요청'}</button><button type="button" class="btn blk" style="margin-top:8px" data-act="nick">${ic('edit',18)}닉네임 변경</button>
- ${admin?adminPanel():`<form data-form="login" class="row" style="margin-top:10px"><input name="c" type="password" placeholder="관리자 코드 (운영자만)" maxlength="40" required aria-label="관리자 코드"><button class="btn">${modal.busy==='login'?'확인 중…':'관리자 인증'}</button></form>`}`:''}
+ ${admin?`<div class="amt"><span><b>관리자 모드</b><small>${ui.admOff?'꺼져 있습니다. 일반 참가자와 똑같이 보이고 동작합니다.':'켜져 있습니다. 대회 편성·모든 팀 기록이 가능합니다.'}</small></span><button type="button" class="sw ${ui.admOff?'':'on'}" data-act="admTog" role="switch" aria-checked="${!ui.admOff}" aria-label="관리자 모드"><i></i></button></div>${ui.admOff?'':adminPanel()}`:`<form data-form="login" class="row" style="margin-top:10px"><input name="c" type="password" placeholder="관리자 코드 (운영자만)" maxlength="40" required aria-label="관리자 코드"><button class="btn">${modal.busy==='login'?'확인 중…':'관리자 인증'}</button></form>`}`:''}
  <p class="err" role="alert">${esc(modal.err||'')}</p><div class="acts"><button class="btn" data-act="close">닫기</button><button class="btn dg" data-act="signout">로그아웃</button></div>`}
 const myReq=tid=>!!RAW.reqs?.[tid]?.[AUID];
 const reqList=()=>{const out=[];for(const [tid,o] of Object.entries(RAW.reqs||{}))for(const [u,v] of Object.entries(o||{}))if(team(tid))out.push({tid,u,nick:v?.nick||'참가자',at:v?.at||0});return out.sort((a,b)=>a.at-b.at)};
@@ -1095,6 +1097,7 @@ function act(a,ds,el){const t=cur();
  if(a==='signout'){if(auth)auth.signOut();admin=false;closeM();toast('로그아웃되었습니다');return}
  if(a==='logout'){if(db&&AUID&&KEY)db.ref('admins/'+KEY+'/'+AUID).remove().catch(()=>{});admin=false;watchCodes();renderModal();rerender();setStat(stLabel());toast('관리자 모드를 껐습니다');return}
  if(a==='setMe'){if(mode==='cloud'&&AUID)ui.peek=ds.v||'';else ui.me=ds.v||'';nav={dir:0};render();scrollTo(0,0);return}
+ if(a==='admTog'){ui.admOff=!ui.admOff;saveUI();setStat(stLabel());toast(ui.admOff?'관리자 모드를 껐습니다':'관리자 모드를 켰습니다');recomputeClaims();if(modal)renderModal();nav={dir:0};render();return}
  if(a==='meEdit'){ui.meEdit=!ui.meEdit;nav={dir:0};render();if(ui.meEdit)scrollTo(0,0);return}
  if(a==='unpeek'){ui.peek='';nav={dir:0};render();scrollTo(0,0);return}
  if(a==='install'){if(bip){bip.prompt();bip.userChoice?.finally?.(()=>{bip=null;render()})}return}
@@ -1159,8 +1162,8 @@ function act(a,ds,el){const t=cur();
   const mk=(list,tid,sd,goals)=>{const out=[];for(const x of list){let pid=x.pid;if(!pid&&canTeam(tid)){const ex=S.players.find(p=>p.teamId===tid&&p.name===x.nm);if(ex)pid=ex.id;else{const p={id:uid('pl'),name:x.nm,teamId:tid};S.players.push(p);pid=p.id}}for(let i=0;i<x.n;i++)out.push(pid?{pid,side:sd}:{pid:'',nm:x.nm,side:sd})}while(out.length<goals)out.push({pid:'',side:sd});return out};
   for(const x of its){const m=x.m,G2=mk(x.gh||[],m.home,'h',x.hs).concat(mk(x.ga2||[],m.away,'a',x.as));if(x.leg!=null){m.l=m.l||[];while(m.l.length<x.leg)m.l.push(null);m.l[x.leg]={hs:x.hs,as:x.as,goals:G2,pk:x.pk||null,at:Date.now()};m.ff=null;serApply(m);continue}m.hs=x.hs;m.as=x.as;m.at=Date.now();m.ff=null;m.pk=x.pk||null;m.goals=G2}
   resolve(t);modal=null;renderModal();unhash();toast(its.length+'경기 결과가 저장되었습니다');commit()}
- else if(a==='imgOut'){makeImg(t,ds.v)}
- else if(a==='imgPick'){openSheet({kind:'imgPick'})}
+ else if(a==='imgOut'){if(!isAdm())return;makeImg(t,ds.v)}
+ else if(a==='imgPick'){if(!isAdm())return;openSheet({kind:'imgPick'})}
  else if(a==='imgShare'){const d=modal;if(!d?.file)return;navigator.share({files:[d.file],title:d.title}).catch(()=>{})}
  else if(a==='clearRes'){clr(t.matches.find(x=>x.id===modal.mid));resolve(t);modal=null;renderModal();unhash();toast('경기 결과가 삭제되었습니다');commit()}
  else if(a==='selAll'){modal.sel=modal.sel.length===TC_().length?[]:TC_().map(x=>x.id);modal.sizes=even(modal.sel.length,modal.G);renderModal()}
