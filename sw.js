@@ -1,5 +1,5 @@
 // 화면 파일은 항상 최신 버전을 먼저 받아 오고, 인터넷이 끊기면 저장해 둔 버전을 보여 줍니다.
-const C='fc-record-v25';
+const C='fc-record-v26';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
