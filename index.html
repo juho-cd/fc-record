@@ -1791,6 +1791,7 @@ async function flushCloud(){if(!db||!KEY||!LAST)return;const N=pieces(S),O=LAST,
  if(dirty){dirty=false;if(RAWL.size>=7){S=buildS();LAST=pieces(S);rerender()}}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(ui.view==='tours'&&!ui.tid&&!modal)rerender()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{const APPV='v47',pv=localStorage.getItem('fc-appv');localStorage.setItem('fc-appv',APPV);if(pv&&pv!==APPV)setTimeout(()=>{toast('새 버전으로 업데이트되었습니다');try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?.showNotification('FC 대회 기록부',{body:'새 버전으로 업데이트되었습니다',icon:'icon-192.png',tag:'fc-upd'}))}catch(e){}},1200)}catch(e){}
 
 setInterval(()=>{if(mode==='cloud'&&cloudReady){notiCheck();if(!modal)rerender()}},5*60*1000);
 /* ---------- 시작 ---------- */
